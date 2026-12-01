@@ -445,17 +445,19 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  function extractHeadings(html){
+    function extractHeadings(html){
     const div = document.createElement('div');
     div.innerHTML = html;
     const headings = [];
-    const lines = (div.textContent || '').split(/\r?\n/);
-    for (const line of lines){
-      const t = line.trim();
-      if (/^\d+(\.\d+)*\.?\s+\S/.test(t) && t.length < 120){
-        headings.push(t);
+    const blocks = div.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li');
+    
+    blocks.forEach(el => {
+      const text = el.textContent.trim();
+      if (/^\d+(\.\d+)*\.?\s*\S/.test(text) && text.length < 150) {
+        headings.push(text);
       }
-    }
+    });
+
     return headings;
   }
 
