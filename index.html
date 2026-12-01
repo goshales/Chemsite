@@ -449,16 +449,11 @@ document.addEventListener('DOMContentLoaded', () => {
     const div = document.createElement('div');
     div.innerHTML = html;
     const headings = [];
-    div.querySelectorAll('h1, h2, h3, h4, h5, h6').forEach(el => {
-      const text = el.textContent.trim();
-      if (text) headings.push(text);
-    });
-    if (!headings.length){
-      const text = div.textContent || '';
-      const lines = text.split(/\n+/);
-      for (const line of lines){
-        const t = line.trim();
-        if (/^\d+(\.\d+)*\.?\s+\S/.test(t)) headings.push(t);
+    const lines = (div.textContent || '').split(/\r?\n/);
+    for (const line of lines){
+      const t = line.trim();
+      if (/^\d+(\.\d+)*\.?\s+\S/.test(t) && t.length < 120){
+        headings.push(t);
       }
     }
     return headings;
