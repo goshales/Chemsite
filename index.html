@@ -568,7 +568,7 @@ document.addEventListener('DOMContentLoaded', () => {
     sessionStorage.setItem('gh_pat', pat);
     sessionStorage.setItem('gh_repo', repo);
     try {
-      await api('');
+      await api('contents');
       showControls(repo);
     } catch(e){
       sessionStorage.removeItem('gh_pat');
