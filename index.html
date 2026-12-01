@@ -11,7 +11,7 @@
 
 <header class="site-header">
   <div class="container header-inner">
-      <a class="logo" href="#top">
+    <a class="logo" href="#top">
       <span class="logo-mark">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M9 2h6v2H9z"/>
@@ -37,7 +37,7 @@
     <div class="container hero-inner">
       <h1>Симулятор Химика</h1>
       <p class="hero-text">
-        Интерактивная платформа для изучения химии. Смешивайте элементы, 
+        Интерактивная платформа для изучения химии. Смешивайте элементы,
         открывайте новые соединения и понимайте законы химии в игровом формате.
       </p>
       <div class="hero-actions">
@@ -55,10 +55,12 @@
       <div class="about-grid">
         <article class="info-card">
           <p class="project-name">«Симулятор Химика»</p>
-            Образовательный симулятор, позволяющий пользователям в игровой форме изучать 
-            химические элементы и их взаимодействия. Платформа помогает запомнить таблицу 
+          <p>
+            Образовательный симулятор, позволяющий пользователям в игровой форме изучать
+            химические элементы и их взаимодействия. Платформа помогает запомнить таблицу
             Менделеева и понять реакции смешивания веществ.
           </p>
+        </article>
       </div>
 
       <div class="team-block" id="team">
@@ -168,7 +170,7 @@
     <div class="center-container">
       <h2 class="section-title">Симулятор химика</h2>
       <p class="section-sub">Попробуйте смешать элементы таблицы Менделеева. Выберите два элемента и нажмите кнопку.</p>
-      
+
       <div class="chem-simulator">
         <div class="sim-controls">
           <div class="sim-group">
@@ -182,7 +184,7 @@
               <option value="Cl">Хлор (Cl)</option>
             </select>
           </div>
-          
+
           <div class="sim-group">
             <label for="element2">Элемент 2</label>
             <select id="element2" class="sim-select">
@@ -209,17 +211,50 @@
     <div class="center-container">
       <h2 class="section-title">Скачивание самого лучшего симулятора</h2>
       <p class="section-sub">Исходный код проекта и последние версии доступны в нашем репозитории на GitHub.</p>
-      
+
       <div class="github-card">
-        <div class="github-icon">
-          <svg viewBox="0 0 24 24" width="48" height="48" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12"/></svg>
-        </div>
         <div class="github-content">
           <h3>ChemSimulator</h3>
           <a href="https://github.com/Lokspocks/ChemSimulator" target="_blank" rel="noopener noreferrer" class="github-btn">
             Перейти на GitHub
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17L17 7"/><path d="M7 7h10v10"/></svg>
           </a>
+        </div>
+      </div>
+      <div class="admin-block" id="adminPanel">
+        <h3>Админ-панель</h3>
+
+        <div id="loginForm" class="admin-login">
+          <p class="hint">
+            Введите логин, пароль, owner/repo и GitHub Personal Access Token (scope <code>contents:write</code>).
+          </p>
+          <input type="text" id="loginInput" placeholder="Логин" class="sim-input">
+          <input type="password" id="passInput" placeholder="Пароль" class="sim-input">
+          <input type="text" id="repoInput" placeholder="owner/repo, напр. goshales/Chemsite" class="sim-input" value="goshales/Chemsite">
+          <input type="password" id="patInput" placeholder="github_pat_..." class="sim-input">
+          <button id="loginBtn" class="sim-btn">Войти</button>
+          <div id="loginError" class="admin-error"></div>
+        </div>
+
+        <div id="adminControls" class="admin-controls" hidden>
+          <div class="admin-toolbar">
+            <span>Вы вошли как <b id="repoLabel"></b></span>
+            <button id="logoutBtn" class="sim-btn ghost">Выйти</button>
+          </div>
+
+          <div class="admin-upload">
+            <label>Новый файл (.docx):</label>
+            <input type="file" id="fileInput" accept=".docx">
+            <input type="text" id="roleInput" placeholder="Роль (напр. Аналитик)" class="sim-input">
+            <input type="date" id="dateInput" class="sim-input" title="Дата отчёта (необязательно)">
+            <button id="uploadBtn" class="sim-btn">Загрузить в assets/</button>
+            <div id="uploadStatus" class="admin-status"></div>
+          </div>
+
+          <div class="admin-files">
+            <h4>Файлы в assets/</h4>
+            <ul id="fileList"></ul>
+          </div>
         </div>
       </div>
     </div>
@@ -231,7 +266,6 @@
       <p class="section-sub">Обновления и отчёты по разработке проекта.</p>
 
       <div class="blog-grid" id="blog-grid">
-
         <article class="blog-post" data-sort="2026-09-04">
           <div class="blog-head">
             <span class="blog-date">4 сентября 2026</span>
@@ -246,12 +280,11 @@
 </main>
 
 <footer class="site-footer">
-  <div class="container footer-inner">
-  </div>
+  <div class="container footer-inner"></div>
 </footer>
 
 <script>
-// Логика симулятора
+//фича симулятор
 document.addEventListener('DOMContentLoaded', () => {
   const el1 = document.getElementById('element1');
   const el2 = document.getElementById('element2');
@@ -286,8 +319,8 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const key1 = [v1, v2].sort().join('-');
-    const reaction = reactions[key1];
+    const key = [v1, v2].sort().join('-');
+    const reaction = reactions[key];
 
     if (reaction) {
       resultDiv.className = 'sim-result success';
@@ -302,32 +335,62 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 });
 
-// Логика блога (загрузка отчетов)
+//загрузка отчетов
 (function(){
   const monthNames = ['января','февраля','марта','апреля','мая','июня',
                       'июля','августа','сентября','октября','ноября','декабря'];
 
-  const reports = [
-    { file: '10.09 Отчет предпроектное исследование и спецификация требований.docx', role: 'Аналитик', year: 2026 },
-    { file: '22.09 Проектировка структуры БД.docx', role: 'Проектировщик', year: 2026 },
-    { file: '24.09 Программа приёмочного тестирования.docx', role: 'Аналитик', year: 2026 },
-  ];
-
+  const MANIFEST_URL = 'assets/manifest.json';
   const grid = document.getElementById('blog-grid');
 
-  function parseFileName(name){
-    const base = name.replace(/\.docx$/i, '');
+  function parseDateFromName(name){
+    const base = name.replace(/\.docx$/i, '').trim();
     const m = base.match(/^(\d{1,2})\.(\d{1,2})\s+(.+)$/);
-    if(!m) return null;
-    return { day: parseInt(m[1],10), month: parseInt(m[2],10), title: m[3].trim() };
+    if (!m) return null;
+    return { day: +m[1], month: +m[2], title: m[3].trim() };
   }
 
-  function buildSortKey(y,m,d){
-    return `${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+  function resolveMeta(rep){
+    const year = rep.year || new Date().getFullYear();
+
+    if (rep.date){
+      const d = new Date(rep.date);
+      if (!isNaN(d)){
+        const base = rep.file.replace(/\.docx$/i, '').trim();
+        const parsed = parseDateFromName(rep.file);
+        return {
+          day: d.getDate(),
+          month: d.getMonth() + 1,
+          year: d.getFullYear(),
+          title: parsed ? parsed.title : base,
+          sortKey: `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`
+        };
+      }
+    }
+
+    const parsed = parseDateFromName(rep.file);
+    if (parsed){
+      return {
+        day: parsed.day,
+        month: parsed.month,
+        year,
+        title: parsed.title,
+        sortKey: `${year}-${String(parsed.month).padStart(2,'0')}-${String(parsed.day).padStart(2,'0')}`
+      };
+    }
+
+    return {
+      day: 0,
+      month: 0,
+      year,
+      title: rep.file.replace(/\.docx$/i, '').trim(),
+      sortKey: `${year}-99-99`
+    };
   }
 
-  function formatDateRu(y,m,d){
-    return `${d} ${monthNames[m-1]} ${y}`;
+  function formatDateRu(m){
+    if (!m.day || !m.month) return `Отчёт ${m.year}`;
+    return `${m.day} ${monthNames[m.month - 1]} ${m.year}`;
   }
 
   function sortBlog(){
@@ -340,111 +403,320 @@ document.addEventListener('DOMContentLoaded', () => {
     const article = document.createElement('article');
     article.className = 'blog-post';
     article.dataset.sort = sortKey;
-
-    const head = document.createElement('div');
-    head.className = 'blog-head';
-    const dateEl = document.createElement('span');
-    dateEl.className = 'blog-date';
-    dateEl.textContent = dateStr;
-    const roleEl = document.createElement('span');
-    roleEl.className = 'blog-role';
-    roleEl.textContent = role;
-    head.appendChild(dateEl);
-    head.appendChild(roleEl);
-
-    const titleEl = document.createElement('h3');
-    titleEl.textContent = title;
-
-    article.appendChild(head);
-    article.appendChild(titleEl);
-
-    if(contentNode){
-      const contentEl = document.createElement('div');
-      contentEl.className = 'blog-content';
-      contentEl.appendChild(contentNode);
-      article.appendChild(contentEl);
+    article.innerHTML = `
+      <div class="blog-head">
+        <span class="blog-date"></span>
+        <span class="blog-role"></span>
+      </div>
+      <h3></h3>`;
+    article.querySelector('.blog-date').textContent = dateStr;
+    article.querySelector('.blog-role').textContent = role;
+    article.querySelector('h3').textContent = title;
+    if (contentNode){
+      const c = document.createElement('div');
+      c.className = 'blog-content';
+      c.appendChild(contentNode);
+      article.appendChild(c);
     }
     grid.appendChild(article);
   }
 
-  function buildUrlCandidates(file){
-    const nfc = file.normalize('NFC');
-    const set = new Set();
-    set.add('reports/' + file);
-    set.add('reports/' + encodeURI(file));
-    set.add('reports/' + encodeURIComponent(file));
-    set.add('reports/' + encodeURIComponent(nfc));
-    set.add('./reports/' + encodeURIComponent(file));
-    return Array.from(set);
+  async function fetchBuf(file){
+    const url = 'assets/' + encodeURIComponent(file) + '?v=' + Date.now();
+    const res = await fetch(url, { cache: 'no-store' });
+    if (!res.ok) throw new Error(res.status);
+    const buf = await res.arrayBuffer();
+    if (!buf.byteLength) throw new Error('empty');
+    return buf;
   }
 
-  async function fetchReport(file){
-    const bust = '?v=' + Date.now();
-    for(const base of buildUrlCandidates(file)){
-      try{
-        const res = await fetch(base + bust, { cache: 'no-store' });
-        if(res.ok){
-          const buf = await res.arrayBuffer();
-          if(buf.byteLength > 0) return buf;
-        }
-      }catch(e){}
-    }
-    throw new Error('файл не найден');
-  }
-
-  function waitForMammoth(timeoutMs){
-    return new Promise((resolve) => {
-      const start = Date.now();
+  function waitForMammoth(timeout=8000){
+    return new Promise(resolve => {
+      const t0 = Date.now();
       (function check(){
-        if(typeof window.mammoth !== 'undefined' && window.mammoth.convertToHtml){
-          resolve(window.mammoth);
-        }else if(Date.now() - start > timeoutMs){
-          resolve(null);
-        }else{
-          setTimeout(check, 120);
-        }
+        if (window.mammoth && window.mammoth.convertToHtml) resolve(window.mammoth);
+        else if (Date.now() - t0 > timeout) resolve(null);
+        else setTimeout(check, 120);
       })();
     });
   }
 
   async function loadReports(){
-    const mammothLib = await waitForMammoth(8000);
+    const mammothLib = await waitForMammoth();
 
-    for(const report of reports){
-      const parsed = parseFileName(report.file);
-      if(!parsed) continue;
+    let manifest = [];
+    try {
+      const r = await fetch(MANIFEST_URL + '?v=' + Date.now(), { cache:'no-store' });
+      if (r.ok) manifest = await r.json();
+    } catch(e){ /* ignore */ }
 
-      const dateStr = formatDateRu(report.year, parsed.month, parsed.day);
-      const sortKey = buildSortKey(report.year, parsed.month, parsed.day);
-
-      const contentEl = document.createElement('div');
-
-      if(!mammothLib){
-        contentEl.innerHTML = '<p style="color:#b00020">Не загрузилась библиотека mammoth.js.</p>';
-        createPost(dateStr, sortKey, report.role, parsed.title, contentEl);
-        continue;
-      }
-
-      try{
-        const buf = await fetchReport(report.file);
-        const result = await mammothLib.convertToHtml({ arrayBuffer: buf });
-        contentEl.innerHTML = result.value;
-      }catch(err){
-        contentEl.innerHTML = '<p style="color:#b00020">Не удалось загрузить отчёт: ' +
-          report.file + '</p>';
-      }
-
-      createPost(dateStr, sortKey, report.role, parsed.title, contentEl);
+    if (!Array.isArray(manifest) || manifest.length === 0){
+      manifest = [
+        { file: 'Предпроектное обследование предметной областии 2_0.docx', role: 'Аналитик',    year: 2026, date: '2026-09-10' },
+        { file: 'Первичное руководство разработчика.docx',                role: 'Разработчик', year: 2026, date: '2026-09-22' },
+        { file: 'План тестирования.docx',                                  role: 'Тестировщик', year: 2026, date: '2026-09-24' }
+      ];
     }
 
+    for (const rep of manifest){
+      const meta = resolveMeta(rep);
+
+      const contentEl = document.createElement('div');
+      if (!mammothLib){
+        contentEl.innerHTML = '<p style="color:#b00020">Не загрузилась библиотека mammoth.js.</p>';
+      } else {
+        try {
+          const buf = await fetchBuf(rep.file);
+          const converted = await mammothLib.convertToHtml({ arrayBuffer: buf });
+          contentEl.innerHTML = converted.value;
+        } catch (err) {
+          contentEl.innerHTML = `<p style="color:#b00020">Не удалось загрузить отчёт: ${rep.file}</p>`;
+        }
+      }
+
+      createPost(formatDateRu(meta), meta.sortKey, rep.role || '', meta.title, contentEl);
+    }
     sortBlog();
   }
 
-  if(document.readyState === 'loading'){
+  if (document.readyState === 'loading'){
     document.addEventListener('DOMContentLoaded', loadReports);
-  }else{
+  } else {
     loadReports();
   }
+})();
+
+// авторизация и загрузка файлов
+(function(){
+  const $ = id => document.getElementById(id);
+  const API = 'https://api.github.com';
+
+  const ADMIN_LOGIN = 'admin';
+  const ADMIN_PASS  = 'admin';
+
+  function encodePath(p){
+    return p.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function showControls(repo){
+    $('loginForm').hidden = true;
+    $('adminControls').hidden = false;
+    $('repoLabel').textContent = repo;
+    refreshFileList();
+  }
+  function showLogin(){
+    $('loginForm').hidden = false;
+    $('adminControls').hidden = true;
+  }
+
+  function ghHeaders(){
+    return {
+      'Authorization': 'Bearer ' + sessionStorage.getItem('gh_pat'),
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    };
+  }
+
+  async function api(path, opts = {}){
+    const repo = sessionStorage.getItem('gh_repo');
+    const res = await fetch(`${API}/repos/${repo}/${path}`, {
+      ...opts,
+      headers: { ...ghHeaders(), ...(opts.headers || {}) }
+    });
+    if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
+    return res.json();
+  }
+
+  $('loginBtn').addEventListener('click', async () => {
+    const login = $('loginInput').value.trim();
+    const pass  = $('passInput').value;
+    const repo  = $('repoInput').value.trim();
+    const pat   = $('patInput').value.trim();
+    $('loginError').textContent = '';
+
+    if (!login || !pass){
+      $('loginError').textContent = 'Введите логин и пароль.';
+      return;
+    }
+    if (login !== ADMIN_LOGIN || pass !== ADMIN_PASS){
+      $('loginError').textContent = 'Неверный логин или пароль.';
+      return;
+    }
+    if (!repo.includes('/') || !pat){
+      $('loginError').textContent = 'Введите owner/repo и токен.';
+      return;
+    }
+
+    sessionStorage.setItem('gh_pat', pat);
+    sessionStorage.setItem('gh_repo', repo);
+    try {
+      await api('');
+      showControls(repo);
+    } catch(e){
+      sessionStorage.removeItem('gh_pat');
+      sessionStorage.removeItem('gh_repo');
+      $('loginError').textContent = 'Ошибка доступа: ' + e.message;
+    }
+  });
+
+  $('logoutBtn').addEventListener('click', () => {
+    sessionStorage.removeItem('gh_pat');
+    sessionStorage.removeItem('gh_repo');
+    showLogin();
+  });
+
+  async function getSha(path){
+    try {
+      const data = await api('contents/' + encodePath(path) + '?ref=main');
+      return data.sha;
+    } catch { return null; }
+  }
+
+  async function refreshFileList(){
+    const ul = $('fileList');
+    ul.innerHTML = '<li>Загрузка…</li>';
+    try {
+      let data;
+      try { data = await api('contents/assets?ref=main'); }
+      catch { data = []; }
+      if (!Array.isArray(data)) data = [];
+      const files = data.filter(x => x.type === 'file' && /\.docx$/i.test(x.name));
+      if (!files.length){
+        ul.innerHTML = '<li>Файлов нет</li>';
+        return;
+      }
+      ul.innerHTML = '';
+      files.forEach(f => {
+        const name = decodeURIComponent(f.name);
+        const li = document.createElement('li');
+        const span = document.createElement('span');
+        span.textContent = name;
+        const btn = document.createElement('button');
+        btn.className = 'sim-btn tiny danger';
+        btn.textContent = 'Удалить';
+        btn.dataset.path = f.path;
+        btn.dataset.sha = f.sha;
+        li.appendChild(span);
+        li.appendChild(btn);
+        ul.appendChild(li);
+      });
+      ul.querySelectorAll('button[data-path]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          if (!confirm('Удалить ' + decodeURIComponent(btn.dataset.path) + '?')) return;
+          try {
+            await api('contents/' + btn.dataset.path, {
+              method: 'DELETE',
+              headers: {'Content-Type':'application/json'},
+              body: JSON.stringify({
+                message: 'delete ' + decodeURIComponent(btn.dataset.path),
+                sha: btn.dataset.sha,
+                branch: 'main'
+              })
+            });
+            await refreshFileList();
+          } catch(e){ alert('Ошибка удаления: ' + e.message); }
+        });
+      });
+    } catch(e){
+      ul.innerHTML = '<li>Ошибка: ' + e.message + '</li>';
+    }
+  }
+
+  $('uploadBtn').addEventListener('click', async () => {
+    const file = $('fileInput').files[0];
+    const role = $('roleInput').value.trim();
+    const dateVal = $('dateInput').value;
+    const status = $('uploadStatus');
+    status.textContent = '';
+    if (!file){ status.textContent = 'Выберите файл.'; return; }
+    if (!/\.docx$/i.test(file.name)){ status.textContent = 'Только .docx'; return; }
+
+    status.textContent = 'Загрузка на GitHub…';
+    try {
+      const buf = await file.arrayBuffer();
+      const bytes = new Uint8Array(buf);
+      let binary = '';
+      const chunk = 0x8000;
+      for (let i = 0; i < bytes.length; i += chunk){
+        binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      }
+      const content = btoa(binary);
+
+      const fileName = file.name;
+      const path = 'assets/' + fileName;
+      const encodedPath = encodePath(path);
+
+      let sha = null;
+      try {
+        const data = await api('contents/' + encodedPath + '?ref=main');
+        sha = data.sha;
+      } catch { }
+
+      const body = {
+        message: (sha ? 'update ' : 'add ') + fileName,
+        content,
+        branch: 'main'
+      };
+      if (sha) body.sha = sha;
+
+      await api('contents/' + encodedPath, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(body)
+      });
+
+      await updateManifest(fileName, role, dateVal);
+
+      status.textContent = 'Готово ✓ файл загружен в assets/';
+      $('fileInput').value = '';
+      $('roleInput').value = '';
+      $('dateInput').value = '';
+      refreshFileList();
+    } catch(e){
+      status.textContent = 'Ошибка: ' + e.message;
+    }
+  });
+
+  async function updateManifest(fileName, role, dateVal){
+    const path = 'assets/manifest.json';
+    const sha = await getSha(path);
+    let list = [];
+    if (sha){
+      try {
+        const cur = await api('contents/' + encodePath(path) + '?ref=main');
+        const decoded = atob(cur.content.replace(/\n/g,''));
+        list = JSON.parse(decodeURIComponent(escape(decoded)));
+        if (!Array.isArray(list)) list = [];
+      } catch { list = []; }
+    }
+    list = list.filter(x => x.file !== fileName);
+
+    let year = new Date().getFullYear();
+    if (dateVal){
+      const d = new Date(dateVal);
+      if (!isNaN(d)) year = d.getFullYear();
+    }
+    const entry = { file: fileName, role: role || '', year };
+    if (dateVal) entry.date = dateVal;
+    list.push(entry);
+    list.sort((a,b) => (a.date || '').localeCompare(b.date || '') || a.file.localeCompare(b.file));
+
+    const json = JSON.stringify(list, null, 2);
+    const content = btoa(unescape(encodeURIComponent(json)));
+    const body = { message: 'update manifest', content, branch: 'main' };
+    if (sha) body.sha = sha;
+
+    await api('contents/' + encodePath(path), {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify(body)
+    });
+  }
+
+  const savedPat  = sessionStorage.getItem('gh_pat');
+  const savedRepo = sessionStorage.getItem('gh_repo');
+  if (savedPat && savedRepo) showControls(savedRepo);
+  else showLogin();
 })();
 </script>
 
