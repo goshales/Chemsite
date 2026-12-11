@@ -220,8 +220,10 @@
             <div class="sim-group">
           <div id="loginForm" class="admin-login">
             <p class="section-sub">
-              Введите логин, пароль, owner/repo и GitHub Personal Access Token (scope <code>contents:write</code>).
+              Введите логин, пароль, owner/repo и GitHub Token
             </p>
+          </div>
+          <div class="sim-group">
             <input type="text" id="loginInput" placeholder="Логин" class="sim-input">
             <input type="password" id="passInput" placeholder="Пароль" class="sim-input">
             <input type="text" id="repoInput" placeholder="owner/repo, напр. goshales/Chemsite" class="sim-input" value="goshales/Chemsite">
@@ -229,6 +231,7 @@
             <button id="loginBtn" class="sim-btn">Войти</button>
             <div id="loginError" class="admin-error"></div>
           </div>
+            
   
           <div id="adminControls" class="admin-controls" hidden>
             <div class="admin-toolbar">
