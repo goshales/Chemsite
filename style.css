@@ -292,7 +292,7 @@ section{scroll-margin-top:90px}
 .gallery{
   width:30%;height:30%;
   margin:0 auto 18px;
-  border-radius:5%;
+  border-radius:5px;
   overflow:hidden;
   background:var(--cream-200);
   display:grid;place-items:center;
