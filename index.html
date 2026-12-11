@@ -215,33 +215,35 @@
     <div class="center-container">
       <div class="admin-block" id="adminPanel">
         <h2 class = "section-title">Админ-панель</h2>
-
-        <div id="loginForm" class="admin-login">
-          <p class="section-sub">
-            Введите логин, пароль, owner/repo и GitHub Personal Access Token (scope <code>contents:write</code>).
-          </p>
-          <input type="text" id="loginInput" placeholder="Логин" class="sim-input">
-          <input type="password" id="passInput" placeholder="Пароль" class="sim-input">
-          <input type="text" id="repoInput" placeholder="owner/repo, напр. goshales/Chemsite" class="sim-input" value="goshales/Chemsite">
-          <input type="password" id="patInput" placeholder="github_pat_..." class="sim-input">
-          <button id="loginBtn" class="sim-btn">Войти</button>
-          <div id="loginError" class="admin-error"></div>
-        </div>
-
-        <div id="adminControls" class="admin-controls" hidden>
-          <div class="admin-toolbar">
-            <span>Вы вошли как <b id="repoLabel"></b></span>
-            <button id="logoutBtn" class="sim-btn ghost">Выйти</button>
+        <div class="chem-simulator">
+          <div class="sim-controls">
+            <div class="sim-group">
+          <div id="loginForm" class="admin-login">
+            <p class="section-sub">
+              Введите логин, пароль, owner/repo и GitHub Personal Access Token (scope <code>contents:write</code>).
+            </p>
+            <input type="text" id="loginInput" placeholder="Логин" class="sim-input">
+            <input type="password" id="passInput" placeholder="Пароль" class="sim-input">
+            <input type="text" id="repoInput" placeholder="owner/repo, напр. goshales/Chemsite" class="sim-input" value="goshales/Chemsite">
+            <input type="password" id="patInput" placeholder="github_pat_..." class="sim-input">
+            <button id="loginBtn" class="sim-btn">Войти</button>
+            <div id="loginError" class="admin-error"></div>
           </div>
-
-          <div class="admin-upload">
-            <label>Новый файл (.docx):</label>
-            <input type="file" id="fileInput" accept=".docx">
-            <input type="text" id="roleInput" placeholder="Роль (напр. Аналитик)" class="sim-input">
-            <input type="date" id="dateInput" class="sim-input" title="Дата отчёта (необязательно)">
-            <button id="uploadBtn" class="sim-btn">Загрузить в assets/</button>
-            <div id="uploadStatus" class="admin-status"></div>
-          </div>
+  
+          <div id="adminControls" class="admin-controls" hidden>
+            <div class="admin-toolbar">
+              <span>Вы вошли как <b id="repoLabel"></b></span>
+              <button id="logoutBtn" class="sim-btn ghost">Выйти</button>
+            </div>
+  
+            <div class="admin-upload">
+              <label>Новый файл (.docx):</label>
+              <input type="file" id="fileInput" accept=".docx">
+              <input type="text" id="roleInput" placeholder="Роль (напр. Аналитик)" class="sim-input">
+              <input type="date" id="dateInput" class="sim-input" title="Дата отчёта (необязательно)">
+              <button id="uploadBtn" class="sim-btn">Загрузить в assets/</button>
+              <div id="uploadStatus" class="admin-status"></div>
+            </div>
 
           <div class="admin-files">
             <h4>Файлы в assets/</h4>
@@ -250,10 +252,11 @@
         </div>
       </div>
     </div>
-  </div?
+        </div>
+      </div>
   </section>
 
-  <section class="section alt" id="blog">
+  <section class="section" id="blog">
     <div class="center-container">
       <h2 class="section-title">Блог</h2>
       <p class="section-sub">Обновления и отчёты по разработке проекта.</p>
