@@ -20,15 +20,5 @@
     <p class="text">Запрошенный маршрут не существует.</p>
     <a class="btn" href="/Chemsite/index.html">На главную</a>
   </div>
-  <script>
-    (function () {
-      var path = location.pathname.replace(/^\/Chemsite/, '');
-      if (path && path !== '/' && path !== '/index.html' && path !== '/404.html') {
-        setTimeout(function () {
-          location.replace('/Chemsite/index.html#/404?path=' + encodeURIComponent(path) + location.hash);
-        }, 0);
-      }
-    })();
-  </script>
 </body>
 </html>
