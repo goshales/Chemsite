@@ -996,21 +996,16 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
   const KNOWN_HASHES = ['#top', '#about', '#team', '#service', '#auth', '#blog', '#adminPanel'];
 
-  function isKnown(pathname, hash) {
-    const base = pathname || '/';
-    if (base === '/' || base === '/index.html') {
-      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
-      return false;
-    }
-    if (base.endsWith('/')) {
-      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
-      return false;
-    }
-    if (/\/index\.html$/i.test(base)) {
-      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
-      return false;
-    }
+  function isKnownHash(hash) {
+    if (!hash || hash === '#') return true;
+    if (KNOWN_HASHES.includes(hash)) return true;
+    if (/^#[0-9]+$/.test(hash)) return true;
+    if (/^#[A-Za-z0-9_-]+$/.test(hash)) return true;
     return false;
+  }
+
+  function is404Hash(hash) {
+    return /^#\/404\?path=/.test(hash || '');
   }
 
   function render404() {
@@ -1030,9 +1025,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function checkRoute() {
-    const pathname = window.location.pathname;
     const hash = window.location.hash;
-    if (isKnown(pathname, hash)) return;
+
+    if (is404Hash(hash)) {
+      render404();
+      return;
+    }
+
+    if (isKnownHash(hash)) return;
+
     render404();
   }
 
