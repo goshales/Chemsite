@@ -996,48 +996,27 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
   const KNOWN_HASHES = ['#top', '#about', '#team', '#service', '#auth', '#blog', '#adminPanel'];
 
-  function isKnownHash(hash) {
-    if (!hash || hash === '#') return true;
-    if (KNOWN_HASHES.includes(hash)) return true;
-    if (/^#[0-9]+$/.test(hash)) return true;
-    if (/^#[A-Za-z0-9_-]+$/.test(hash)) return true;
-    return false;
-  }
-
   function is404Hash(hash) {
     return /^#\/404\?path=/.test(hash || '');
   }
 
-  function render404() {
-    const main = document.querySelector('main');
-    if (!main) return;
-    main.innerHTML = `
-      <section class="section">
-        <div class="center-container">
-          <div class="error-page">
-            <p class="error-page-code">404</p>
-            <p class="error-page-title">Страница не найдена</p>
-            <p class="error-page-text">Запрошенный маршрут не существует.</p>
-            <a class="btn btn-primary" href="#top">На главную</a>
-          </div>
-        </div>
-      </section>`;
+  function isKnownHash(hash) {
+    if (!hash || hash === '#') return true;
+    if (KNOWN_HASHES.includes(hash)) return true;
+    if (/^#[A-Za-z0-9_-]+$/.test(hash)) return true;
+    return false;
+  }
+
+  function go404() {
+    window.location.replace('404.html');
   }
 
   function checkRoute() {
     const hash = window.location.hash;
-
-    if (is404Hash(hash)) {
-      render404();
-      return;
-    }
-
-    if (isKnownHash(hash)) return;
-
-    render404();
+    if (is404Hash(hash)) { go404(); return; }
+    if (!isKnownHash(hash)) go404();
   }
 
-  window.addEventListener('popstate', checkRoute);
   window.addEventListener('hashchange', checkRoute);
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', checkRoute);
