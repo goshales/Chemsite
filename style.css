@@ -18,6 +18,9 @@
   --radius:18px;
   --shadow:0 10px 30px rgba(180,150,60,.10);
 }
+.info-card h3.centered {
+  justify-content: center;
+}
 .docx-modal-overlay {
   position: fixed;
   inset: 0;
