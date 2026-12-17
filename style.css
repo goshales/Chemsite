@@ -18,6 +18,90 @@
   --radius:18px;
   --shadow:0 10px 30px rgba(180,150,60,.10);
 }
+.docx-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 20px;
+}
+
+.docx-modal-overlay[hidden] {
+  display: none;
+}
+
+.docx-modal {
+  background: #fff;
+  border-radius: 12px;
+  width: min(900px, 100%);
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+
+.docx-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.docx-modal-title {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  word-break: break-word;
+}
+
+.docx-modal-close {
+  border: none;
+  background: transparent;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: #6b7280;
+  padding: 0 6px;
+}
+
+.docx-modal-close:hover {
+  color: #111827;
+}
+
+.docx-modal-body {
+  padding: 20px;
+  overflow-y: auto;
+  line-height: 1.6;
+  color: #1f2937;
+}
+
+.docx-modal-status {
+  color: #6b7280;
+  font-style: italic;
+}
+
+.docx-modal-status.error {
+  color: #b91c1c;
+  font-style: normal;
+}
+
+.blog-post {
+  cursor: pointer;
+}
+
+#fileList li span {
+  cursor: pointer;
+}
+
+#fileList li span:hover {
+  text-decoration: underline;
+}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{
