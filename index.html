@@ -920,6 +920,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       bodyEl.innerHTML = '<div class="docx-modal-status error">Ошибка открытия файла: '
         + escapeHtml(String(err.message || err)) + '</div>';
+      document.body.style.overflow = '';
     }
   }
 
@@ -978,7 +979,10 @@ document.addEventListener('DOMContentLoaded', () => {
       const post = e.target.closest('.blog-post');
       if (!post) return;
       const file = post.dataset.docxFile;
-      if (file) openDocx(file);
+      if (file) {
+        e.stopPropagation();
+        openDocx(file);
+      }
     });
   }
 
