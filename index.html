@@ -311,16 +311,6 @@
   <div class="container footer-inner"></div>
 </footer>
 
-<div id="docxModalOverlay" class="docx-modal-overlay" hidden>
-  <div class="docx-modal" role="dialog" aria-modal="true" aria-labelledby="docxModalTitle">
-    <div class="docx-modal-header">
-      <h3 id="docxModalTitle" class="docx-modal-title"></h3>
-      <button id="docxModalClose" class="docx-modal-close" aria-label="Закрыть">&times;</button>
-    </div>
-    <div id="docxModalBody" class="docx-modal-body"></div>
-  </div>
-</div>
-
 <script>
 document.addEventListener('DOMContentLoaded', () => {
   const el1 = document.getElementById('element1');
@@ -773,158 +763,9 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 (function () {
-  const overlay = document.getElementById('docxModalOverlay');
-  const titleEl = document.getElementById('docxModalTitle');
-  const bodyEl  = document.getElementById('docxModalBody');
-  const closeBtn = document.getElementById('docxModalClose');
-
-  if (!overlay) return;
-
-  function openModal() {
-    overlay.hidden = false;
-    document.body.style.overflow = 'hidden';
+  function openDocx(fileName) {
+    window.open('viewer.html?file=' + encodeURIComponent(fileName), '_blank');
   }
-
-  function closeModal() {
-    overlay.hidden = true;
-    document.body.style.overflow = '';
-    bodyEl.innerHTML = '';
-    titleEl.textContent = '';
-  }
-
-  closeBtn.addEventListener('click', closeModal);
-  overlay.addEventListener('click', (e) => {
-    if (e.target === overlay) closeModal();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !overlay.hidden) closeModal();
-  });
-
-  function waitForMammoth(timeout = 8000) {
-    return new Promise((resolve) => {
-      const t0 = Date.now();
-      (function check() {
-        if (window.mammoth && window.mammoth.convertToHtml) resolve(window.mammoth);
-        else if (Date.now() - t0 > timeout) resolve(null);
-        else setTimeout(check, 100);
-      })();
-    });
-  }
-
-  async function fallbackExtractText(arrayBuffer) {
-    const bytes = new Uint8Array(arrayBuffer);
-    const dv = new DataView(arrayBuffer);
-    const decoder = new TextDecoder('utf-8');
-
-    function findEOCD() {
-      for (let i = bytes.length - 22; i >= 0; i--) {
-        if (dv.getUint32(i, true) === 0x06054b50) return i;
-      }
-      return -1;
-    }
-
-    const eocd = findEOCD();
-    if (eocd === -1) throw new Error('Invalid .docx (no ZIP end)');
-
-    const cdOffset = dv.getUint32(eocd + 16, true);
-    const entryCount = dv.getUint16(eocd + 10, true);
-
-    let ptr = cdOffset;
-    let docEntry = null;
-
-    for (let i = 0; i < entryCount; i++) {
-      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
-      const nameLen = dv.getUint16(ptr + 28, true);
-      const extraLen = dv.getUint16(ptr + 30, true);
-      const commentLen = dv.getUint16(ptr + 32, true);
-      const localHeaderOffset = dv.getUint32(ptr + 42, true);
-      const method = dv.getUint16(ptr + 10, true);
-      const compSize = dv.getUint32(ptr + 20, true);
-      const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
-
-      if (name === 'word/document.xml') {
-        docEntry = { localHeaderOffset, method, compSize };
-        break;
-      }
-      ptr += 46 + nameLen + extraLen + commentLen;
-    }
-
-    if (!docEntry) throw new Error('word/document.xml not found');
-
-    const lh = docEntry.localHeaderOffset;
-    if (dv.getUint32(lh, true) !== 0x04034b50) throw new Error('Bad local header');
-    const lhNameLen = dv.getUint16(lh + 26, true);
-    const lhExtraLen = dv.getUint16(lh + 28, true);
-    const dataStart = lh + 30 + lhNameLen + lhExtraLen;
-    const compressed = bytes.subarray(dataStart, dataStart + docEntry.compSize);
-
-    let xmlBytes;
-    if (docEntry.method === 0) {
-      xmlBytes = compressed;
-    } else if (docEntry.method === 8) {
-      const ds = new DecompressionStream('deflate-raw');
-      const stream = new Blob([compressed]).stream().pipeThrough(ds);
-      const buf = await new Response(stream).arrayBuffer();
-      xmlBytes = new Uint8Array(buf);
-    } else {
-      throw new Error('Unsupported compression method ' + docEntry.method);
-    }
-
-    const xml = decoder.decode(xmlBytes);
-    return xml
-      .replace(/<w:tab[^>]*\/>/g, '\t')
-      .replace(/<w:br[^>]*\/>/g, '\n')
-      .replace(/<\/w:p>/g, '\n')
-      .replace(/<[^>]+>/g, '')
-      .replace(/&amp;/g, '&')
-      .replace(/&lt;/g, '<')
-      .replace(/&gt;/g, '>')
-      .replace(/&quot;/g, '"')
-      .replace(/&apos;/g, "'")
-      .replace(/\n{3,}/g, '\n\n')
-      .trim();
-  }
-
-  function escapeHtml(s) {
-    return s.replace(/[&<>"']/g, (c) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-    }[c]));
-  }
-
-  async function openDocx(fileName, title) {
-    titleEl.textContent = title || fileName;
-    bodyEl.innerHTML = '<div class="docx-modal-status">Загрузка документа…</div>';
-    openModal();
-
-    try {
-      const url = 'assets/' + encodeURIComponent(fileName) + '?v=' + Date.now();
-      const res = await fetch(url, { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const arrayBuffer = await res.arrayBuffer();
-      if (!arrayBuffer.byteLength) throw new Error('Пустой файл');
-
-      const mammothLib = await waitForMammoth();
-
-      if (mammothLib) {
-        const converted = await mammothLib.convertToHtml({ arrayBuffer });
-        if (converted && converted.value && converted.value.trim()) {
-          bodyEl.innerHTML = converted.value;
-          return;
-        }
-      }
-
-      const text = await fallbackExtractText(arrayBuffer);
-      if (!text) throw new Error('Не удалось извлечь текст');
-      bodyEl.innerHTML = '<pre style="white-space:pre-wrap;font-family:inherit;">'
-        + escapeHtml(text) + '</pre>';
-    } catch (err) {
-      bodyEl.innerHTML = '<div class="docx-modal-status error">Ошибка открытия файла: '
-        + escapeHtml(String(err.message || err)) + '</div>';
-      document.body.style.overflow = '';
-    }
-  }
-
-  window.openDocx = openDocx;
 
   const blogGrid = document.getElementById('blog-grid');
 
@@ -979,10 +820,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const post = e.target.closest('.blog-post');
       if (!post) return;
       const file = post.dataset.docxFile;
-      if (file) {
-        e.stopPropagation();
-        openDocx(file);
-      }
+      if (file) openDocx(file);
     });
   }
 
