@@ -481,7 +481,7 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-    function extractHeadings(html){
+  function extractHeadings(html){
     const div = document.createElement('div');
     div.innerHTML = html;
     const headings = [];
@@ -994,17 +994,24 @@ document.addEventListener('DOMContentLoaded', () => {
 })();
 
 (function () {
-  const ROUTES = {
-    '/': true,
-    '/index.html': true,
-    '/#top': true,
-    '/#about': true,
-    '/#team': true,
-    '/#service': true,
-    '/#auth': true,
-    '/#blog': true,
-    '/#adminPanel': true
-  };
+  const KNOWN_HASHES = ['#top', '#about', '#team', '#service', '#auth', '#blog', '#adminPanel'];
+
+  function isKnown(pathname, hash) {
+    const base = pathname || '/';
+    if (base === '/' || base === '/index.html') {
+      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
+      return false;
+    }
+    if (base.endsWith('/')) {
+      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
+      return false;
+    }
+    if (/\/index\.html$/i.test(base)) {
+      if (!hash || hash === '#' || KNOWN_HASHES.includes(hash)) return true;
+      return false;
+    }
+    return false;
+  }
 
   function render404() {
     const main = document.querySelector('main');
@@ -1023,12 +1030,9 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function checkRoute() {
-    const path = window.location.pathname;
+    const pathname = window.location.pathname;
     const hash = window.location.hash;
-    const key = path + hash;
-
-    if (ROUTES[path] || ROUTES[key]) return;
-    if (path.endsWith('.html')) return;
+    if (isKnown(pathname, hash)) return;
     render404();
   }
 
