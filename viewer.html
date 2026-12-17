@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Просмотр документа</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<style>
+  :root{
+    --cream:#fffdf5;
+    --cream-100:#fff8e1;
+    --cream-200:#fff3c4;
+    --cream-300:#ffe9a8;
+    --yellow-400:#f7d774;
+    --yellow-500:#e8c260;
+    --yellow-600:#d4a93b;
+    --yellow-700:#b88a20;
+    --ink:#3d3522;
+    --muted:#8a7f63;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    color:var(--ink);
+    background:var(--cream);
+    line-height:1.6;
+  }
+  .wrap{
+    max-width:900px;
+    margin:0 auto;
+    padding:30px 20px 60px;
+  }
+  .head{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:20px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--cream-300);
+  }
+  .head h1{
+    font-size:1.2rem;
+    margin:0;
+    color:var(--yellow-700);
+    word-break:break-word;
+  }
+  .head a{
+    color:var(--yellow-700);
+    text-decoration:none;
+    font-weight:600;
+    font-size:.95rem;
+    padding:8px 16px;
+    border-radius:999px;
+    background:var(--yellow-500);
+    color:var(--ink);
+    transition:.2s;
+  }
+  .head a:hover{background:var(--yellow-600)}
+  .status{color:var(--muted);font-style:italic}
+  .status.error{color:#b91c1c;font-style:normal}
+  .doc h1,.doc h2,.doc h3,.doc h4{color:var(--yellow-700);margin:1.2em 0 .5em}
+  .doc p{margin:.6em 0}
+  .doc table{border-collapse:collapse;width:100%;margin:1em 0}
+  .doc th,.doc td{border:1px solid var(--cream-300);padding:6px 10px;text-align:left;vertical-align:top}
+  .doc th{background:var(--cream-100)}
+  pre{white-space:pre-wrap;font-family:inherit}
+  .center{
+    min-height:60vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    gap:12px;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="head">
+      <h1 id="docTitle">Загрузка…</h1>
+      <a href="/Chemsite/index.html">На главную</a>
+    </div>
+    <div id="docBody" class="doc"><div class="status">Загрузка документа…</div></div>
+  </div>
+
+<script>
+(function () {
+  const params = new URLSearchParams(location.search);
+  const file = params.get('file');
+  const titleEl = document.getElementById('docTitle');
+  const bodyEl = document.getElementById('docBody');
+
+  if (!file) {
+    titleEl.textContent = 'Файл не указан';
+    bodyEl.innerHTML = '<div class="center"><div class="status error">Параметр file отсутствует.</div></div>';
+    return;
+  }
+
+  titleEl.textContent = file;
+
+  function escapeHtml(s) {
+    return s.replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  async function fallbackExtractText(arrayBuffer) {
+    const bytes = new Uint8Array(arrayBuffer);
+    const dv = new DataView(arrayBuffer);
+    const decoder = new TextDecoder('utf-8');
+
+    function findEOCD() {
+      for (let i = bytes.length - 22; i >= 0; i--) {
+        if (dv.getUint32(i, true) === 0x06054b50) return i;
+      }
+      return -1;
+    }
+
+    const eocd = findEOCD();
+    if (eocd === -1) throw new Error('Invalid .docx (no ZIP end)');
+
+    const cdOffset = dv.getUint32(eocd + 16, true);
+    const entryCount = dv.getUint16(eocd + 10, true);
+
+    let ptr = cdOffset;
+    let docEntry = null;
+
+    for (let i = 0; i < entryCount; i++) {
+      if (dv.getUint32(ptr, true) !== 0x02014b50) break;
+      const nameLen = dv.getUint16(ptr + 28, true);
+      const extraLen = dv.getUint16(ptr + 30, true);
+      const commentLen = dv.getUint16(ptr + 32, true);
+      const localHeaderOffset = dv.getUint32(ptr + 42, true);
+      const method = dv.getUint16(ptr + 10, true);
+      const compSize = dv.getUint32(ptr + 20, true);
+      const name = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+
+      if (name === 'word/document.xml') {
+        docEntry = { localHeaderOffset, method, compSize };
+        break;
+      }
+      ptr += 46 + nameLen + extraLen + commentLen;
+    }
+
+    if (!docEntry) throw new Error('word/document.xml not found');
+
+    const lh = docEntry.localHeaderOffset;
+    if (dv.getUint32(lh, true) !== 0x04034b50) throw new Error('Bad local header');
+    const lhNameLen = dv.getUint16(lh + 26, true);
+    const lhExtraLen = dv.getUint16(lh + 28, true);
+    const dataStart = lh + 30 + lhNameLen + lhExtraLen;
+    const compressed = bytes.subarray(dataStart, dataStart + docEntry.compSize);
+
+    let xmlBytes;
+    if (docEntry.method === 0) {
+      xmlBytes = compressed;
+    } else if (docEntry.method === 8) {
+      const ds = new DecompressionStream('deflate-raw');
+      const stream = new Blob([compressed]).stream().pipeThrough(ds);
+      const buf = await new Response(stream).arrayBuffer();
+      xmlBytes = new Uint8Array(buf);
+    } else {
+      throw new Error('Unsupported compression method ' + docEntry.method);
+    }
+
+    const xml = decoder.decode(xmlBytes);
+    return xml
+      .replace(/<w:tab[^>]*\/>/g, '\t')
+      .replace(/<w:br[^>]*\/>/g, '\n')
+      .replace(/<\/w:p>/g, '\n')
+      .replace(/<[^>]+>/g, '')
+      .replace(/&amp;/g, '&')
+      .replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>')
+      .replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'")
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
+
+  (async function load() {
+    try {
+      const url = '/Chemsite/assets/' + encodeURIComponent(file) + '?v=' + Date.now();
+      const res = await fetch(url, { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      const arrayBuffer = await res.arrayBuffer();
+      if (!arrayBuffer.byteLength) throw new Error('Пустой файл');
+
+      if (window.mammoth && window.mammoth.convertToHtml) {
+        const converted = await window.mammoth.convertToHtml({ arrayBuffer });
+        if (converted && converted.value && converted.value.trim()) {
+          bodyEl.innerHTML = converted.value;
+          return;
+        }
+      }
+
+      const text = await fallbackExtractText(arrayBuffer);
+      bodyEl.innerHTML = '<pre>' + escapeHtml(text) + '</pre>';
+    } catch (err) {
+      bodyEl.innerHTML = '<div class="center"><div class="status error">Ошибка открытия файла: '
+        + escapeHtml(String(err.message || err)) + '</div>'
+        + '<a href="/Chemsite/index.html" style="display:inline-block;padding:10px 18px;background:#e8c260;color:#3d3522;text-decoration:none;border-radius:999px;font-weight:600;">На главную</a>'
+        + '</div>';
+    }
+  })();
+})();
+</script>
+</body>
+</html>
