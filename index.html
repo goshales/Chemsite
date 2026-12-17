@@ -996,10 +996,6 @@ document.addEventListener('DOMContentLoaded', () => {
 (function () {
   const KNOWN_HASHES = ['#top', '#about', '#team', '#service', '#auth', '#blog', '#adminPanel'];
 
-  function is404Hash(hash) {
-    return /^#\/404\?path=/.test(hash || '');
-  }
-
   function isKnownHash(hash) {
     if (!hash || hash === '#') return true;
     if (KNOWN_HASHES.includes(hash)) return true;
@@ -1025,8 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function checkRoute() {
     const hash = window.location.hash;
-    if (is404Hash(hash)) { render404(); return; }
-    if (!isKnownHash(hash)) { render404(); }
+    if (!isKnownHash(hash)) render404();
   }
 
   window.addEventListener('hashchange', checkRoute);
