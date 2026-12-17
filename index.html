@@ -1007,14 +1007,26 @@ document.addEventListener('DOMContentLoaded', () => {
     return false;
   }
 
-  function go404() {
-    window.location.replace('404.html');
+  function render404() {
+    const main = document.querySelector('main');
+    if (!main) return;
+    main.innerHTML = `
+      <section class="section">
+        <div class="center-container">
+          <div class="error-page">
+            <p class="error-page-code">404</p>
+            <p class="error-page-title">Страница не найдена</p>
+            <p class="error-page-text">Запрошенный маршрут не существует.</p>
+            <a class="btn btn-primary" href="#top">На главную</a>
+          </div>
+        </div>
+      </section>`;
   }
 
   function checkRoute() {
     const hash = window.location.hash;
-    if (is404Hash(hash)) { go404(); return; }
-    if (!isKnownHash(hash)) go404();
+    if (is404Hash(hash)) { render404(); return; }
+    if (!isKnownHash(hash)) { render404(); }
   }
 
   window.addEventListener('hashchange', checkRoute);
